@@ -1,0 +1,49 @@
+{
+  "name": "hcg-split-pane",
+  "version": "1.0.0",
+  "description": "A tiny, dependency-free vanilla JavaScript library for resizable split layouts with two or more panes. Supports horizontal and vertical direction, pointer-drag gutters, per-pane minimum and maximum sizes, and percentage or pixel-based sizes.",
+  "main": "hcg-split-pane.js",
+  "module": "hcg-split-pane.js",
+  "unpkg": "hcg-split-pane.js",
+  "jsdelivr": "hcg-split-pane.js",
+  "style": "hcg-split-pane.css",
+  "exports": {
+    ".": "./hcg-split-pane.js",
+    "./hcg-split-pane.css": "./hcg-split-pane.css"
+  },
+  "files": [
+    "hcg-split-pane.js",
+    "hcg-split-pane.css",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "start": "echo \"Open index.html in a browser to view the demo\""
+  },
+  "keywords": [
+    "split-pane",
+    "split-pane-layout",
+    "split",
+    "splitter",
+    "resizable",
+    "resize",
+    "layout",
+    "pane",
+    "panel",
+    "gutter",
+    "vanilla-js",
+    "dependency-free",
+    "pointer-events",
+    "no-jquery"
+  ],
+  "homepage": "https://www.html-code-generator.com/javascript/split-pane",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/html-code-generator/hcg-split-pane.git"
+  },
+  "bugs": {
+    "url": "https://github.com/html-code-generator/hcg-split-pane/issues"
+  },
+  "author": "HTML Code Generator",
+  "license": "MIT"
+}

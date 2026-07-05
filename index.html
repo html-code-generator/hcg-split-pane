@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Split Pane Library Demo - Live JavaScript Layout Examples</title>
+<meta name="description" content="Live JavaScript split-pane demo. Try horizontal and vertical splits, nested layouts, min and max sizes, pixel mode, and touch drag. Free and dependency-free.">
+<link rel="stylesheet" href="hcg-split-pane.css">
+<link rel="stylesheet" href="demo.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #fff;
+    color: #1f2430;
+    margin: 0;
+    padding: 48px 24px 64px;
+    min-height: 100vh;
+  }
+
+  .wrap { max-width: 860px; margin: 0 auto; }
+
+  h1 {
+    font-size: 1.65rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .subtitle {
+    font-size: .95rem;
+    color: #4b5563;
+    line-height: 1.7;
+    margin-bottom: 36px;
+  }
+
+  .subtitle code {
+    background: #f3f4f6;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: .82rem;
+    color: #4338ca;
+  }
+
+  .subtitle a {
+    color: #4338ca;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .subtitle a:hover { text-decoration: underline; }
+
+  .demo-section { margin-bottom: 32px; scroll-margin-top: 20px; }
+
+  .demo-section > h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 6px;
+  }
+
+  .demo-desc {
+    font-size: .86rem;
+    color: #6b7280;
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .demo-desc code {
+    background: #f3f4f6;
+    border-radius: 4px;
+    padding: 1px 5px;
+    font-size: .8rem;
+    color: #4338ca;
+  }
+
+  .panel {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 12px;
+  }
+
+  .panel-label {
+    display: block;
+    font-size: .72rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #9ca3af;
+    font-weight: 600;
+    margin-bottom: 12px;
+  }
+
+  .demo-code {
+    margin-top: 4px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    background: #f9fafb;
+    overflow: hidden;
+  }
+
+  .demo-code summary {
+    padding: 10px 14px;
+    font-size: .82rem;
+    font-weight: 600;
+    color: #4338ca;
+    cursor: pointer;
+    user-select: none;
+    list-style: none;
+  }
+
+  .demo-code summary::-webkit-details-marker { display: none; }
+
+  .demo-code summary::before {
+    content: '▸ ';
+    display: inline-block;
+    transition: transform .15s;
+  }
+
+  .demo-code[open] summary::before { transform: rotate(90deg); }
+
+  .demo-code pre {
+    margin: 0;
+    padding: 0 14px 14px;
+    overflow-x: auto;
+  }
+
+  .demo-code code {
+    display: block;
+    font-family: "Fira Code", "Cascadia Code", ui-monospace, monospace;
+    font-size: .76rem;
+    line-height: 1.65;
+    color: #374151;
+    white-space: pre;
+  }
+
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+  .demo-inline-code {
+    margin: 8px 0 0;
+    padding: 10px 12px;
+    background: #f3f4f6;
+    border-radius: 8px;
+    overflow-x: auto;
+  }
+
+  .demo-inline-code code {
+    font-family: "Fira Code", "Cascadia Code", ui-monospace, monospace;
+    font-size: .76rem;
+    line-height: 1.65;
+    color: #374151;
+    white-space: pre;
+  }
+
+  .demo-status {
+    font-size: .82rem;
+    color: #4b5563;
+    margin: 0 0 10px;
+  }
+
+  .demo-status.is-off { color: #9ca3af; }
+
+  .demo-btn {
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    padding: 8px 16px;
+    color: #4b5563;
+    font-size: .82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .demo-btn:hover { border-color: #9ca3af; color: #1f2937; background: #f9fafb; }
+
+  .log-panel {
+    margin-top: 8px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 20px;
+    background: #fff;
+  }
+
+  .log-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .log-header h2 {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  #log {
+    margin: 0;
+    max-height: 180px;
+    overflow: auto;
+    font-family: "Fira Code", "Cascadia Code", ui-monospace, monospace;
+    font-size: .74rem;
+    line-height: 1.6;
+    color: #6b7280;
+    white-space: pre-wrap;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+
+  .demo-toc {
+    margin-bottom: 36px;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    background: #f9fafb;
+    padding: 20px 22px;
+  }
+
+  .demo-toc h2 {
+    margin: 0 0 14px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #111827;
+  }
+
+  .demo-toc ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 6px 16px;
+  }
+
+  .demo-toc li {
+    margin: 0;
+    font-size: .84rem;
+    line-height: 1.5;
+  }
+
+  .demo-toc a {
+    color: #4338ca;
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .demo-toc a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>hcg-split-pane - Live Demo</h1>
+  <p class="subtitle">
+    Interactive demos of <code>hcg-split-pane</code>, a lightweight zero-dependency JavaScript
+    library for resizable split layouts. Every option is shown below:
+    <code>direction</code>, <code>panes</code>, <code>sizes</code>, <code>sizeUnit</code>,
+    <code>minSize</code>, <code>maxSize</code>, <code>gutterSize</code>,
+    <code>disabled</code>, <code>data-hcg-*</code> attributes, <code>option()</code> / <code>setOption()</code>,
+    lifecycle callbacks, and instance methods.
+    Version <code id="version"></code>.
+    <a href="https://www.html-code-generator.com/javascript/split-pane">Full documentation</a>
+  </p>
+
+  <nav class="demo-toc" aria-label="Table of contents">
+    <h2>Table of Contents</h2>
+    <ol>
+      <li><a href="#demo-h">1. Horizontal split</a></li>
+      <li><a href="#demo-v">2. Vertical split</a></li>
+      <li><a href="#demo-nested">3. Nested split</a></li>
+      <li><a href="#demo-3col">4. Three columns</a></li>
+      <li><a href="#demo-3row">5. Three rows</a></li>
+      <li><a href="#demo-minmax">6. minSize and maxSize</a></li>
+      <li><a href="#demo-pixel">7. Pixel sizes</a></li>
+      <li><a href="#demo-data">8. Data attributes</a></li>
+      <li><a href="#demo-api">9. setSizes() and getSizes()</a></li>
+      <li><a href="#demo-methods">10. disable() and enable()</a></li>
+      <li><a href="#demo-inner">11. Toggle inner split</a></li>
+      <li><a href="#demo-dynamic">12. Dynamic add/remove panes</a></li>
+      <li><a href="#demo-log">Event log</a></li>
+    </ol>
+  </nav>
+
+  <section class="demo-section" id="demo-h">
+    <h2>1. Horizontal split</h2>
+    <p class="demo-desc">Default 50/50 layout. Drag the vertical gutter or toggle <code>direction</code> at runtime.</p>
+    <div class="panel">
+      <span class="panel-label">Try it</span>
+      <div class="split-host split-host--h" id="host-h">
+        <div id="split-h">
+          <div class="pane">
+            <div class="pane-label">Left panel</div>
+            <p>Scrollable content area. Drag the gutter to resize.</p>
+          </div>
+          <div class="pane pane--alt">
+            <div class="pane-label">Right panel</div>
+            <p>Both panes share the container width minus the gutter.</p>
+          </div>
+        </div>
+      </div>
+      <p class="btn-row">
+        <button class="demo-btn btn-dir" id="btn-dir-h" type="button">direction: 'horizontal'</button>
+      </p>
+      <pre class="demo-inline-code"><code id="code-dir-h">split.setOption('direction', 'vertical');</code></pre>
+    </div>
+    <details class="demo-code">
+      <summary>View usage code</summary>
+      <pre><code>&lt;!-- HTML --&gt;
+&lt;link rel="stylesheet" href="hcg-split-pane.css"&gt;
+
+&lt;div style="height: 280px"&gt;
+  &lt;div id="split-h"&gt;
+    &lt;div&gt;Left panel&lt;/div&gt;
+    &lt;div&gt;Right panel&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- JavaScript --&gt;
+&lt;script src="hcg-split-pane.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+const split = new HcgSplitPane('#split-h', {
+  direction: 'horizontal',
+  sizes: [50, 50],
+  minSize: 0
+});
+
+split.setOption('direction', 'vertical');
+&lt;/script&gt;</code></pre>
+    </details>
+  </section>
+
+  <section class="demo-section" id="demo-v">
+    <h2>2. Vertical split</h2>
+    <p class="demo-desc"><code>direction: 'vertical'</code> with <code>sizes: [40, 60]</code>.</p>
+    <div class="panel">
+      <span class="panel-label">Try it</span>
+      <div class="split-host split-host--v" id="host-v">
+        <div id="split-v">
+          <div class="pane">
+            <div class="pane-label">Top panel</div>
+            <p>Editor or toolbar area.</p>
+          </div>
+          <div class="pane pane--alt">
+            <div class="pane-label">Bottom panel</div>
+            <p>Terminal, preview, or output area.</p>
+          </div>
+        </div>
+      </div>
+      <p class="btn-row">
+        <button class="demo-btn btn-dir" id="btn-dir-v" type="button">direction: 'vertical'</button>
+      </p>
+    </div>
+    <details class="demo-code">
+      <summary>View usage code</summary>
+      <pre><code>&lt;!-- HTML --&gt;
+&lt;link rel="stylesheet" href="hcg-split-pane.css"&gt;
+
+&lt;div style="height: 360px"&gt;
+  &lt;div id="split-v"&gt;
+    &lt;div&gt;Top panel&lt;/div&gt;
+    &lt;div&gt;Bottom panel&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- JavaScript --&gt;
+&lt;script src="hcg-split-pane.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+new HcgSplitPane('#split-v', {
+  direction: 'vertical',
+  sizes: [40, 60],
+  minSize: 0
+});
+&lt;/script&gt;</code></pre>
+    </details>
+  </section>
+
+  <section class="demo-section" id="demo-nested">
+    <h2>3. Nested split</h2>
+    <p class="demo-desc">IDE-style layout: sidebar on the left, editor and preview stacked on the right. Two instances, two axes.</p>
+    <div class="panel">
+      <span class="panel-label">Try it</span>
+      <div class="split-host split-host--h" id="host-nested">
+        <div id="split-nested-outer">
+          <div class="pane">
+            <div class="pane-label">Sidebar</div>
+            <p>File tree or navigation.</p>
+          </div>
+          <div class="pane pane--alt pane--fill">
+            <div id="split-nested-inner">
+              <div class="pane">
+                <div class="pane-label">Editor</div>
+                <p>Top half of the right area.</p>
+              </div>
+              <div class="pane pane--alt">
+                <div class="pane-label">Preview</div>
+                <p>Bottom half - live output.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="btn-row">
+        <button class="demo-btn btn-dir" id="btn-dir-nested-outer" type="button">outer: 'horizontal'</button>
+        <button class="demo-btn btn-dir" id="btn-dir-nested-inner" type="button">inner: 'vertical'</button>
+      </p>
+    </div>
+    <details class="demo-code">
+      <summary>View usage code</summary>
+      <pre><code>&lt;!-- HTML --&gt;
+&lt;link rel="stylesheet" href="hcg-split-pane.css"&gt;
+
+&lt;div style="height: 280px"&gt;
+  &lt;div id="split-nested-outer"&gt;
+    &lt;div&gt;Sidebar&lt;/div&gt;
+    &lt;div style="height: 100%; min-height: 0"&gt;
+      &lt;div id="split-nested-inner" style="height: 100%"&gt;
+        &lt;div&gt;Editor&lt;/div&gt;
+        &lt;div&gt;Preview&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- JavaScript --&gt;
+&lt;script src="hcg-split-pane.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+const outer = new HcgSplitPane('#split-nested-outer', {
+  direction: 'horizontal',
+  sizes: [30, 70],
+  minSize: [150, 200]
+});
+
+const inner = new HcgSplitPane('#split-nested-inner', {
+  direction: 'vertical',
+  sizes: [55, 45],
+  minSize: [60, 60]
+});
+&lt;/script&gt;</code></pre>
+    </details>
+  </section>
+
+  <section class="demo-section" id="demo-3col">
+    <h2>4. Three columns</h2>
+    <p class="demo-desc">One instance, three panes - <code>sizes: [20, 55, 25]</code>, <code>minSize: [120, 200, 150]</code>.</p>
+    <div class="panel">
+      <span class="panel-label">Try it</span>
+      <div class="split-host split-host--h" id="host-3col">
+        <div id="split-3col">
+          <div class="pane"><div class="pane-label">Sidebar</div><p>Navigation.</p></div>
+          <div class="pane pane--alt"><div class="pane-label">Editor</div><p>Main content.</p></div>
+          <div class="pane"><div class="pane-label">Panel</div><p>Inspector.</p></div>
+        </div>
+      </div>
+      <p class="btn-row">
+        <button class="demo-btn btn-dir" id="btn-dir-3col" type="button">direction: 'horizontal'</button>
+      </p>
+    </div>
+    <details class="demo-code">
+      <summary>View usage code</summary>
+      <pre><code>&lt;!-- HTML --&gt;
+&lt;link rel="stylesheet" href="hcg-split-pane.css"&gt;
+
+&lt;div style="height: 280px"&gt;
+  &lt;div id="split-3col"&gt;
+    &lt;div&gt;Sidebar&lt;/div&gt;
+    &lt;div&gt;Editor&lt;/div&gt;
+    &lt;div&gt;Panel&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- JavaScript --&gt;
+&lt;script src="hcg-split-pane.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+new HcgSplitPane('#split-3col', {
+  direction: 'horizontal',
+  sizes: [20, 55, 25],
+  minSize: [120, 200, 150]
+});
+&lt;/script&gt;</code></pre>
+    </details>
+  </section>
+
+  <section class="demo-section" id="demo-3row">
+    <h2>5. Three rows</h2>
+    <p class="demo-desc">Same API with <code>direction: 'vertical'</code> - toolbar, editor, terminal.</p>
+    <div class="panel">
+      <span class="panel-label">Try it</span>
+      <div class="split-host split-host--v" id="host-3row">
+        <div id="split-3row">
+          <div class="pane"><div class="pane-label">Toolbar</div><p>Menus and tabs.</p></div>
+          <div class="pane pane--alt"><div class="pane-label">Editor</div><p>Primary editing area.</p></div>
+          <div class="pane"><div class="pane-label">Terminal</div><p>Console output.</p></div>
+        </div>
+      </div>
+      <p class="btn-row">
+        <button class="demo-btn btn-dir" id="btn-dir-3row" type="button">direction: 'vertical'</button>
+      </p>
+    </div>
+    <details class="demo-code">
+      <summary>View usage code</summary>
+      <pre><code>&lt;!-- HTML --&gt;
+&lt;link rel="stylesheet" href="hcg-split-pane.css"&gt;
+
+&lt;div style="height: 360px"&gt;
+  &lt;div id="split-3row"&gt;
+    &lt;div&gt;Toolbar&lt;/div&gt;
+    &lt;div&gt;Editor&lt;/div&gt;
+    &lt;div&gt;Terminal&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- JavaScript --&gt;
+&lt;script src="hcg-split-pane.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+new HcgSplitPane('#split-3row', {
+  direction: 'vertical',
+  sizes: [15, 60, 25],
+  minSize: [48, 120, 80]
+});
+&lt;/script&gt;</code></pre>
+    </details>
+  </section>
+
+  <section class="demo-section" id="demo-minmax">
+    <h2>6. minSize and maxSize</h2>
+    <p class="demo-desc">Per-pane limits in pixels. Sidebar needs at least 200px; main at least 100px.</p>
+    <div class="panel">
+      <span class="panel-label">Try it</span>
+      <div class="split-host split-host--h" id="host-asym">
+        <div id="split-asym">
+          <div class="pane"><div class="pane-label">Sidebar (min 200px)</div><p>Cannot shrink below 200px.</p></div>
+          <div class="pane pane--alt"><div class="pane-label">Main (min 100px)</div><p>Starts at 70% but respects minimum.</p></div>
+        </div>
+      </div>
+      <p class="btn-row">
+        <button class="demo-btn btn-dir" id="btn-dir-asym" type="button">direction: 'horizontal'</button>
+      </p>
+    </div>
+    <details class="demo-code">
+      <summary>View usage code</summary>
+      <pre><code>&lt;!-- HTML --&gt;
+&lt;link rel="stylesheet" href="hcg-split-pane.css"&gt;
+
+&lt;div style="height: 280px"&gt;
+  &lt;div id="split-asym"&gt;
+    &lt;div&gt;Sidebar&lt;/div&gt;
+    &lt;div&gt;Main&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- JavaScript --&gt;
+&lt;script src="hcg-split-pane.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+new HcgSplitPane('#split-asym', {
+  direction: 'horizontal',
+  sizes: [30, 70],
+  minSize: [200, 100]
+});
+&lt;/script&gt;</code></pre>
+    </details>
+  </section>
+
+  <section class="demo-section" id="demo-pixel">
+    <h2>7. Pixel sizes</h2>
+    <p class="demo-desc"><code>sizeUnit: 'pixel'</code>, sidebar capped at 240px. <code>getSizes()</code> returns pixels.</p>
+    <div class="panel">
+      <span class="panel-label">Try it</span>
+      <p class="demo-status" id="px-status">Sizes: -</p>
+      <div class="split-host split-host--h">
+        <div id="split-px">
+          <div class="pane"><div class="pane-label">Sidebar (max 240px)</div><p>Fixed-style sidebar.</p></div>
+          <div class="pane pane--alt"><div class="pane-label">Main</div><p>Fills remaining space.</p></div>
+        </div>
+      </div>
+      <p class="btn-row">
+        <button class="demo-btn" id="btn-px-get" type="button">getSizes()</button>
+      </p>
+    </div>
+    <details class="demo-code">
+      <summary>View usage code</summary>
+      <pre><code>&lt;!-- HTML --&gt;
+&lt;link rel="stylesheet" href="hcg-split-pane.css"&gt;
+
+&lt;div style="height: 280px"&gt;
+  &lt;div id="split-px"&gt;
+    &lt;div&gt;Sidebar&lt;/div&gt;
+    &lt;div&gt;Main&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- JavaScript --&gt;
+&lt;script src="hcg-split-pane.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+const split = new HcgSplitPane('#split-px', {
+  direction: 'horizontal',
+  sizeUnit: 'pixel',
+  sizes: [180, 360],
+  minSize: [120, 160],
+  maxSize: [240, Infinity]
+});
+
+split.getSizes(); // =&gt; [180, 412] (px, rounded)
+&lt;/script&gt;</code></pre>
+    </details>
+  </section>
+
+  <section class="demo-section" id="demo-data">
+    <h2>8. Data attributes</h2>
+    <p class="demo-desc">Add <code>data-hcg-split-pane</code> and option attributes in HTML, then call <code>HcgSplitPane.init()</code> when the DOM is ready.</p>
+    <div class="panel">
+      <span class="panel-label">Try it</span>
+      <div class="split-host split-host--h">
+        <div
+          id="split-data"
+          data-hcg-split-pane
+          data-hcg-direction="horizontal"
+          data-hcg-sizes="35,65"
+          data-hcg-min-size="120,160"
+        >
+          <div class="pane"><div class="pane-label">Left</div><p>data-hcg-*</p></div>
+          <div class="pane pane--alt"><div class="pane-label">Right</div><p>Initialized via init()</p></div>
+        </div>
+      </div>
+    </div>
+    <details class="demo-code">
+      <summary>View usage code</summary>
+      <pre><code>&lt;!-- HTML --&gt;
+&lt;link rel="stylesheet" href="hcg-split-pane.css"&gt;
+
+&lt;div style="height: 280px"&gt;
+  &lt;div
+    data-hcg-split-pane
+    data-hcg-direction="horizontal"
+    data-hcg-sizes="35,65"
+    data-hcg-min-size="120,160"&gt;
+    &lt;div&gt;Left&lt;/div&gt;
+    &lt;div&gt;Right&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- JavaScript --&gt;
+&lt;script src="hcg-split-pane.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+HcgSplitPane.init();
+&lt;/script&gt;</code></pre>
+    </details>
+  </section>
+
+  <section class="demo-section" id="demo-api">
+    <h2>9. setSizes() and getSizes()</h2>
+    <p class="demo-desc">Set or read pane sizes programmatically. Drag end writes <code>data-hcg-sizes</code> on the container.</p>
+    <div class="panel">
+      <span class="panel-label">Try it</span>
+      <p class="demo-status" id="api-status">Sizes: 35 / 65</p>
+      <div class="split-host split-host--h" id="host-api">
+        <div id="main-box">
+          <div class="pane"><div class="pane-label">Left</div><p>Programmatic API.</p></div>
+          <div class="pane pane--alt"><div class="pane-label">Right</div><p>setSizes / getSizes.</p></div>
+        </div>
+      </div>
+      <p class="btn-row">
+        <button class="demo-btn btn-dir" id="btn-dir-api" type="button">direction: 'horizontal'</button>
+        <button class="demo-btn" id="btn-25-75" type="button">setSizes([25, 75])</button>
+        <button class="demo-btn" id="btn-50-50" type="button">setSizes([50, 50])</button>
+        <button class="demo-btn" id="btn-75-25" type="button">setSizes([75, 25])</button>
+        <button class="demo-btn" id="btn-get" type="button">getSizes()</button>
+      </p>
+    </div>
+    <details class="demo-code">
+      <summary>View usage code</summary>
+      <pre><code>&lt;!-- HTML --&gt;
+&lt;link rel="stylesheet" href="hcg-split-pane.css"&gt;
+
+&lt;div style="height: 280px"&gt;
+  &lt;div id="main-box"&gt;
+    &lt;div&gt;Left&lt;/div&gt;
+    &lt;div&gt;Right&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- JavaScript --&gt;
+&lt;script src="hcg-split-pane.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+const split = new HcgSplitPane('#main-box', {
+  sizes: [35, 65],
+  minSize: [120, 200]
+});
+
+split.setSizes([50, 50]);
+const sizes = split.getSizes();
+&lt;/script&gt;</code></pre>
+    </details>
+  </section>
+
+  <section class="demo-section" id="demo-methods">
+    <h2>10. disable() and enable()</h2>
+    <p class="demo-desc">Turn gutter dragging off without destroying the instance.</p>
+    <div class="panel">
+      <span class="panel-label">Try it</span>
+      <p class="demo-status" id="toggle-status">Dragging: enabled</p>
+      <div class="split-host split-host--h">
+        <div id="split-toggle">
+          <div class="pane"><div class="pane-label">Left</div><p>Toggle me</p></div>
+          <div class="pane pane--alt"><div class="pane-label">Right</div><p>disable / enable</p></div>
+        </div>
+      </div>
+      <p class="btn-row">
+        <button class="demo-btn" id="btn-disable" type="button">disable()</button>
+        <button class="demo-btn" id="btn-enable" type="button">enable()</button>
+        <button class="demo-btn" id="btn-destroy" type="button">destroy()</button>
+        <button class="demo-btn" id="btn-recreate" type="button">re-create</button>
+      </p>
+    </div>
+    <details class="demo-code">
+      <summary>View usage code</summary>
+      <pre><code>&lt;!-- HTML --&gt;
+&lt;link rel="stylesheet" href="hcg-split-pane.css"&gt;
+
+&lt;div style="height: 280px"&gt;
+  &lt;div id="split-toggle"&gt;
+    &lt;div&gt;Left&lt;/div&gt;
+    &lt;div&gt;Right&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- JavaScript --&gt;
+&lt;script src="hcg-split-pane.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+const split = new HcgSplitPane('#split-toggle');
+
+split.disable();
+split.enable();
+split.destroy();
+&lt;/script&gt;</code></pre>
+    </details>
+  </section>
+
+  <section class="demo-section" id="demo-inner">
+    <h2>11. Toggle inner split</h2>
+    <p class="demo-desc">Create and destroy a nested split with the <code>panes</code> option and <code>destroy()</code>.</p>
+    <div class="panel">
+      <span class="panel-label">Try it</span>
+      <div class="split-host split-host--h">
+        <div id="inner-outer">
+          <div class="pane"><div class="pane-label">Left</div><p>Outer split.</p></div>
+          <div class="pane pane--alt pane--fill">
+            <div id="preview-box">
+              <div class="pane" id="preview">preview</div>
+              <div class="pane pane--alt" id="console" hidden>console</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="btn-row">
+        <button class="demo-btn" id="btn-toggle-inner" type="button">Toggle inner split</button>
+      </p>
+    </div>
+    <details class="demo-code">
+      <summary>View usage code</summary>
+      <pre><code>&lt;!-- HTML --&gt;
+&lt;link rel="stylesheet" href="hcg-split-pane.css"&gt;
+
+&lt;div style="height: 280px"&gt;
+  &lt;div id="inner-outer"&gt;
+    &lt;div&gt;Left&lt;/div&gt;
+    &lt;div style="height: 100%; min-height: 0"&gt;
+      &lt;div id="preview-box"&gt;
+        &lt;div id="preview"&gt;preview&lt;/div&gt;
+        &lt;div id="console" hidden&gt;console&lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- JavaScript --&gt;
+&lt;script src="hcg-split-pane.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+new HcgSplitPane('#inner-outer', { sizes: [50, 50] });
+
+let inner = null;
+
+document.getElementById('toggle').addEventListener('click', () =&gt; {
+  if (inner) {
+    inner.destroy();
+    inner = null;
+    return;
+  }
+  inner = new HcgSplitPane('#preview-box', {
+    direction: 'vertical',
+    panes: ['#preview', '#console'],
+    sizes: [55, 45]
+  });
+});
+&lt;/script&gt;</code></pre>
+    </details>
+  </section>
+
+  <section class="demo-section" id="demo-dynamic">
+    <h2>12. Dynamic add/remove panes</h2>
+    <p class="demo-desc">Append DOM nodes, then <code>destroy()</code> and create a new instance with an updated <code>panes</code> list.</p>
+    <div class="panel">
+      <span class="panel-label">Try it</span>
+      <p class="demo-status" id="dyn-status">Panes: 2</p>
+      <div class="split-host split-host--h">
+        <div id="split-dynamic">
+          <div class="pane" id="dyn-a"><div class="pane-label">Pane A</div><p>Always present.</p></div>
+          <div class="pane pane--alt" id="dyn-b"><div class="pane-label">Pane B</div><p>Always present.</p></div>
+          <div class="pane" id="dyn-c" hidden><div class="pane-label">Pane C</div><p>Added at runtime.</p></div>
+        </div>
+      </div>
+      <p class="btn-row">
+        <button class="demo-btn" id="btn-add-dyn" type="button">Add pane C</button>
+        <button class="demo-btn" id="btn-remove-dyn" type="button">Remove pane C</button>
+        <button class="demo-btn" id="btn-dyn-get" type="button">getSizes()</button>
+      </p>
+    </div>
+    <details class="demo-code">
+      <summary>View usage code</summary>
+      <pre><code>&lt;!-- HTML --&gt;
+&lt;link rel="stylesheet" href="hcg-split-pane.css"&gt;
+
+&lt;div style="height: 280px"&gt;
+  &lt;div id="split-dynamic"&gt;
+    &lt;div id="dyn-a"&gt;Pane A&lt;/div&gt;
+    &lt;div id="dyn-b"&gt;Pane B&lt;/div&gt;
+    &lt;div id="dyn-c" hidden&gt;Pane C&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- JavaScript --&gt;
+&lt;script src="hcg-split-pane.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+let split = new HcgSplitPane('#split-dynamic', {
+  panes: ['#dyn-a', '#dyn-b'],
+  sizes: [50, 50]
+});
+
+// After showing #dyn-c:
+split.destroy();
+split = new HcgSplitPane('#split-dynamic', {
+  panes: ['#dyn-a', '#dyn-b', '#dyn-c'],
+  sizes: [25, 50, 25]
+});
+&lt;/script&gt;</code></pre>
+    </details>
+  </section>
+
+  <section class="demo-section" id="demo-log">
+    <h2>Event log</h2>
+    <p class="demo-desc">Lifecycle callbacks from every demo above are logged here in real time.</p>
+    <div class="log-panel">
+      <div class="log-header">
+        <h2>Callbacks</h2>
+        <button class="demo-btn" id="clear-log" type="button">Clear</button>
+      </div>
+      <pre id="log"></pre>
+    </div>
+  </section>
+
+</div>
+
+<script src="hcg-split-pane.js"></script>
+<script>
+  const logEl = document.getElementById('log');
+
+  const log = (msg) => {
+    logEl.textContent = `[${new Date().toLocaleTimeString()}] ${msg}\n${logEl.textContent}`;
+  };
+
+  const formatSizes = (inst, sizes) => {
+    if (inst._sizeUnit === 'pixel') {
+      return sizes.map((s) => s + 'px').join(', ');
+    }
+    return sizes.map((s) => s.toFixed(1)).join(', ');
+  };
+
+  const bindCallbacks = (label, inst) => {
+    inst.setOption('onDragStart', (d) => {
+      log(`${label} onDragStart: [${formatSizes(inst, d.sizes)}]`);
+    });
+    inst.setOption('onDrag', (d) => {
+      log(`${label} onDrag: [${formatSizes(inst, d.sizes)}]`);
+    });
+    inst.setOption('onDragEnd', (d) => {
+      log(`${label} onDragEnd: [${formatSizes(inst, d.sizes)}]`);
+    });
+  };
+
+  const bindDirectionToggle = (label, inst, hostEl, btnEl, prefix, codeEl, codeVar) => {
+    const sync = () => {
+      const dir = inst.option('direction');
+      const next = dir === 'horizontal' ? 'vertical' : 'horizontal';
+      btnEl.textContent = `${prefix || 'direction'}: '${dir}' (click to toggle)`;
+      if (codeEl) {
+        codeEl.textContent = `${codeVar || 'split'}.setOption('direction', '${next}');`;
+      }
+      if (hostEl) {
+        hostEl.classList.toggle('split-host--h', dir === 'horizontal');
+        hostEl.classList.toggle('split-host--v', dir === 'vertical');
+      }
+    };
+    btnEl.addEventListener('click', () => {
+      const next = inst.option('direction') === 'horizontal' ? 'vertical' : 'horizontal';
+      inst.setOption('direction', next);
+      sync();
+      log(`${label} setOption('direction', '${next}')`);
+    });
+    sync();
+  };
+
+  document.getElementById('clear-log').addEventListener('click', () => {
+    logEl.textContent = '';
+  });
+
+  document.getElementById('version').textContent = HcgSplitPane.version;
+
+  const splitH = new HcgSplitPane('#split-h', {
+    direction: 'horizontal',
+    sizes: [50, 50],
+    minSize: 0
+  });
+  bindCallbacks('horizontal', splitH);
+
+  const splitV = new HcgSplitPane('#split-v', {
+    direction: 'vertical',
+    sizes: [40, 60],
+    minSize: 0
+  });
+  bindCallbacks('vertical', splitV);
+
+  const splitNestedOuter = new HcgSplitPane('#split-nested-outer', {
+    direction: 'horizontal',
+    sizes: [30, 70],
+    minSize: [150, 200]
+  });
+  bindCallbacks('nested/outer', splitNestedOuter);
+
+  const splitNestedInner = new HcgSplitPane('#split-nested-inner', {
+    direction: 'vertical',
+    sizes: [55, 45],
+    minSize: [60, 60]
+  });
+  bindCallbacks('nested/inner', splitNestedInner);
+
+  const split3col = new HcgSplitPane('#split-3col', {
+    direction: 'horizontal',
+    sizes: [20, 55, 25],
+    minSize: [120, 200, 150]
+  });
+  bindCallbacks('3col', split3col);
+
+  const split3row = new HcgSplitPane('#split-3row', {
+    direction: 'vertical',
+    sizes: [15, 60, 25],
+    minSize: [48, 120, 80]
+  });
+  bindCallbacks('3row', split3row);
+
+  const splitAsym = new HcgSplitPane('#split-asym', {
+    direction: 'horizontal',
+    sizes: [30, 70],
+    minSize: [200, 100]
+  });
+  bindCallbacks('asymmetric', splitAsym);
+
+  const splitPx = new HcgSplitPane('#split-px', {
+    direction: 'horizontal',
+    sizeUnit: 'pixel',
+    sizes: [180, 360],
+    minSize: [120, 160],
+    maxSize: [240, Infinity]
+  });
+  bindCallbacks('pixel', splitPx);
+
+  const pxStatusEl = document.getElementById('px-status');
+  const updatePxStatus = () => {
+    pxStatusEl.textContent = 'Sizes: ' + formatSizes(splitPx, splitPx.getSizes());
+  };
+  splitPx.setOption('onDragEnd', updatePxStatus);
+  updatePxStatus();
+  document.getElementById('btn-px-get').addEventListener('click', () => {
+    log('pixel getSizes() = [' + formatSizes(splitPx, splitPx.getSizes()) + ']');
+    updatePxStatus();
+  });
+
+  HcgSplitPane.init();
+  const dataInst = document.getElementById('split-data')._hcgSplitPane;
+  if (dataInst) bindCallbacks('data', dataInst);
+
+  const splitApi = new HcgSplitPane('#main-box', {
+    direction: 'horizontal',
+    sizes: [35, 65],
+    minSize: [120, 200]
+  });
+  bindCallbacks('api', splitApi);
+
+  const apiStatusEl = document.getElementById('api-status');
+  const updateApiStatus = () => {
+    const s = splitApi.getSizes();
+    apiStatusEl.textContent = `Sizes: ${s[0].toFixed(1)} / ${s[1].toFixed(1)}`;
+  };
+  splitApi.setOption('onDragEnd', updateApiStatus);
+  updateApiStatus();
+
+  document.getElementById('btn-25-75').addEventListener('click', () => {
+    splitApi.setSizes([25, 75]);
+    updateApiStatus();
+    log('api setSizes([25, 75])');
+  });
+  document.getElementById('btn-50-50').addEventListener('click', () => {
+    splitApi.setSizes([50, 50]);
+    updateApiStatus();
+    log('api setSizes([50, 50])');
+  });
+  document.getElementById('btn-75-25').addEventListener('click', () => {
+    splitApi.setSizes([75, 25]);
+    updateApiStatus();
+    log('api setSizes([75, 25])');
+  });
+  document.getElementById('btn-get').addEventListener('click', () => {
+    log('api getSizes() = [' + splitApi.getSizes().join(', ') + ']');
+    updateApiStatus();
+  });
+
+  const toggleStatusEl = document.getElementById('toggle-status');
+  const updateToggleStatus = () => {
+    if (!toggleApi) {
+      toggleStatusEl.textContent = 'Instance: destroyed';
+      toggleStatusEl.classList.add('is-off');
+      return;
+    }
+    const off = toggleApi.options.disabled;
+    toggleStatusEl.textContent = `Dragging: ${off ? 'disabled' : 'enabled'}`;
+    toggleStatusEl.classList.toggle('is-off', off);
+  };
+
+  const toggleOpts = { direction: 'horizontal', sizes: [50, 50] };
+  let toggleApi = new HcgSplitPane('#split-toggle', toggleOpts);
+  bindCallbacks('toggle', toggleApi);
+  updateToggleStatus();
+
+  document.getElementById('btn-disable').addEventListener('click', () => {
+    if (!toggleApi) return;
+    toggleApi.disable();
+    updateToggleStatus();
+    log('toggle.disable()');
+  });
+  document.getElementById('btn-enable').addEventListener('click', () => {
+    if (!toggleApi) return;
+    toggleApi.enable();
+    updateToggleStatus();
+    log('toggle.enable()');
+  });
+  document.getElementById('btn-destroy').addEventListener('click', () => {
+    if (!toggleApi) return;
+    toggleApi.destroy();
+    toggleApi = null;
+    updateToggleStatus();
+    log('toggle.destroy()');
+  });
+  document.getElementById('btn-recreate').addEventListener('click', () => {
+    if (toggleApi) return;
+    toggleApi = new HcgSplitPane('#split-toggle', toggleOpts);
+    bindCallbacks('toggle', toggleApi);
+    updateToggleStatus();
+    log('toggle: re-created');
+  });
+
+  const innerOuter = new HcgSplitPane('#inner-outer', {
+    direction: 'horizontal',
+    sizes: [35, 65],
+    minSize: [120, 200]
+  });
+  bindCallbacks('inner/outer', innerOuter);
+
+  let innerApi = null;
+  const consoleEl = document.getElementById('console');
+  document.getElementById('btn-toggle-inner').addEventListener('click', () => {
+    if (innerApi) {
+      innerApi.destroy();
+      innerApi = null;
+      consoleEl.hidden = true;
+      document.getElementById('btn-toggle-inner').textContent = 'Toggle inner split';
+      log('inner.destroy()');
+      return;
+    }
+    consoleEl.hidden = false;
+    innerApi = new HcgSplitPane('#preview-box', {
+      direction: 'vertical',
+      sizes: [55, 45],
+      minSize: [60, 60],
+      panes: ['#preview', '#console']
+    });
+    bindCallbacks('inner', innerApi);
+    document.getElementById('btn-toggle-inner').textContent = 'inner.destroy()';
+    log("new HcgSplitPane('#preview-box', { panes: [...] })");
+  });
+
+  let splitDynamic = null;
+  const dynStatusEl = document.getElementById('dyn-status');
+
+  const updateDynStatus = () => {
+    if (!splitDynamic) return;
+    dynStatusEl.textContent = `Panes: ${splitDynamic.panes.length} - sizes: ${formatSizes(splitDynamic, splitDynamic.getSizes())}`;
+  };
+
+  const rebuildDynamicSplit = () => {
+    const c = document.getElementById('dyn-c');
+    let panes = ['#dyn-a', '#dyn-b'];
+    let sizes = [50, 50];
+    let mins = [100, 100];
+    let maxs = [Infinity, Infinity];
+
+    if (!c.hidden) {
+      panes.push('#dyn-c');
+      sizes = [25, 50, 25];
+      mins.push(80);
+      maxs.push(220);
+    }
+
+    if (splitDynamic) splitDynamic.destroy();
+
+    splitDynamic = new HcgSplitPane('#split-dynamic', {
+      direction: 'horizontal',
+      panes,
+      sizes,
+      minSize: mins,
+      maxSize: maxs
+    });
+    bindCallbacks('dynamic', splitDynamic);
+    splitDynamic.setOption('onDragEnd', updateDynStatus);
+    updateDynStatus();
+    log(`dynamic rebuild (${panes.length} panes)`);
+  };
+
+  document.getElementById('btn-add-dyn').addEventListener('click', () => {
+    const c = document.getElementById('dyn-c');
+    if (!c.hidden) return;
+    c.hidden = false;
+    rebuildDynamicSplit();
+  });
+  document.getElementById('btn-remove-dyn').addEventListener('click', () => {
+    const c = document.getElementById('dyn-c');
+    if (c.hidden) return;
+    c.hidden = true;
+    rebuildDynamicSplit();
+  });
+  document.getElementById('btn-dyn-get').addEventListener('click', () => {
+    if (!splitDynamic) return;
+    log('dynamic getSizes() = [' + formatSizes(splitDynamic, splitDynamic.getSizes()) + ']');
+    updateDynStatus();
+  });
+
+  rebuildDynamicSplit();
+
+  bindDirectionToggle('horizontal', splitH, document.getElementById('host-h'), document.getElementById('btn-dir-h'), null, document.getElementById('code-dir-h'));
+  bindDirectionToggle('vertical', splitV, document.getElementById('host-v'), document.getElementById('btn-dir-v'));
+  bindDirectionToggle('nested/outer', splitNestedOuter, document.getElementById('host-nested'), document.getElementById('btn-dir-nested-outer'), 'outer');
+  bindDirectionToggle('nested/inner', splitNestedInner, null, document.getElementById('btn-dir-nested-inner'), 'inner');
+  bindDirectionToggle('3col', split3col, document.getElementById('host-3col'), document.getElementById('btn-dir-3col'));
+  bindDirectionToggle('3row', split3row, document.getElementById('host-3row'), document.getElementById('btn-dir-3row'));
+  bindDirectionToggle('asymmetric', splitAsym, document.getElementById('host-asym'), document.getElementById('btn-dir-asym'));
+  bindDirectionToggle('api', splitApi, document.getElementById('host-api'), document.getElementById('btn-dir-api'));
+</script>
+</body>
+</html>

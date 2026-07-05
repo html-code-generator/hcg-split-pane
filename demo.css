@@ -1,0 +1,56 @@
+/* Demo styles - shared with index.html */
+
+.split-host {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f9fafb;
+}
+
+.split-host--h { height: 280px; }
+.split-host--v { height: 360px; }
+
+.pane {
+  padding: 12px 14px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.pane-label {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #4338ca;
+}
+
+.pane--alt {
+  background: rgba(79, 124, 255, 0.06);
+}
+
+.pane--fill {
+  padding: 0;
+  overflow: hidden;
+}
+
+.pane--fill > .hcg-split-pane,
+.pane--fill > [id] {
+  height: 100%;
+}
+
+#preview-box {
+  height: 100%;
+}
+
+#preview-box:not(.hcg-split-pane) {
+  display: flex;
+  flex-direction: column;
+}
+
+#preview-box:not(.hcg-split-pane) > #preview {
+  flex: 1;
+  min-height: 0;
+}
+
+.hcg-split-pane-dragging .pane {
+  user-select: none;
+}
